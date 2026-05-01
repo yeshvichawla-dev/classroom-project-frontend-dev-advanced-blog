@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yesshvi's Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0f0f13;
+      color: #e2e2e8;
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: rgba(15,15,19,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e1e2a;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+      cursor: pointer;
+    }
+    .navbar h1 span { color: #a78bfa; }
+    .navbar .links { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+    .navbar a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: #aaa;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .navbar a:hover { background: #1e1e2a; color: #e2e2e8; }
+    .navbar a.new-blog-btn { background: #7c3aed; color: #fff; padding: 8px 18px; }
+    .navbar a.new-blog-btn:hover { background: #6d28d9; }
+    .navbar a.active-link { color: #a78bfa; }
+
+    /* ── Content ── */
+    .content { max-width: 820px; margin: 48px auto; padding: 0 24px; }
+
+    /* ── Pages ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── Search ── */
+    .search-bar {
+      width: 100%; padding: 12px 18px;
+      background: #1a1a24; border: 1.5px solid #2a2a38;
+      border-radius: 12px; font-family: 'Inter', sans-serif;
+      font-size: 14px; color: #e2e2e8; outline: none;
+      margin-bottom: 24px; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-bar::placeholder { color: #555; }
+    .search-bar:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.15); }
+
+    /* ── Category pills ── */
+    .category-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+    .cat-pill {
+      padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      border: 1.5px solid #2a2a38; background: transparent; color: #888;
+      cursor: pointer; transition: all 0.15s; letter-spacing: 0.3px;
+    }
+    .cat-pill:hover { border-color: #7c3aed; color: #a78bfa; }
+    .cat-pill.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+
+    /* ── Blog list header ── */
+    .blog-list-header { margin-bottom: 24px; }
+    .blog-list-header h2 {
+      font-family: 'Playfair Display', serif; font-size: 26px;
+      font-weight: 700; color: #fff; margin-bottom: 4px;
+    }
+    .blog-list-header p { font-size: 13px; color: #555; }
+
+    /* ── Blog card ── */
+    .blog-preview {
+      background: #16161f; border: 1px solid #1e1e2a;
+      border-radius: 16px; padding: 24px 28px; margin-bottom: 14px;
+      cursor: pointer; transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .blog-preview::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: linear-gradient(180deg, #7c3aed, #a78bfa);
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .blog-preview:hover { box-shadow: 0 8px 32px rgba(124,58,237,0.15); transform: translateY(-2px); border-color: #2e2e42; }
+    .blog-preview:hover::before { opacity: 1; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .blog-preview h2 {
+      font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600;
+      color: #f0f0f5; line-height: 1.4; flex: 1; padding-right: 12px;
+    }
+    .category-badge {
+      font-size: 10px; font-weight: 700; color: #a78bfa;
+      background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3);
+      padding: 3px 10px; border-radius: 20px; text-transform: uppercase;
+      letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0;
+    }
+    .excerpt {
+      font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 16px;
+      display: -webkit-box; -webkit-line-clip: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-footer { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px; font-weight: 700;
+      flex-shrink: 0; text-transform: uppercase;
+    }
+    .author-name { font-size: 13px; font-weight: 500; color: #666; text-transform: capitalize; }
+    .read-time { margin-left: auto; font-size: 12px; color: #444; }
+
+    /* ── Blog detail ── */
+    .blog-details {
+      background: #16161f; border: 1px solid #1e1e2a;
+      border-radius: 16px; padding: 40px 44px;
+    }
+    .blog-details .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 500; color: #7c3aed;
+      cursor: pointer; margin-bottom: 28px;
+      padding: 6px 0; border: none; background: none;
+      transition: color 0.15s;
+    }
+    .blog-details .back-btn:hover { color: #a78bfa; }
+    .blog-details .detail-meta {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 24px;
+    }
+    .blog-details h2 {
+      font-family: 'Playfair Display', serif; font-size: 28px;
+      font-weight: 700; color: #fff; margin-bottom: 16px; line-height: 1.3;
+    }
+    .blog-details .body-text {
+      font-size: 15px; line-height: 1.85; color: #aaa; white-space: pre-wrap;
+    }
+    .blog-details .delete-btn {
+      display: inline-block; margin-top: 32px;
+      background: #dc2626; color: #fff; border: none;
+      padding: 10px 22px; border-radius: 8px; font-size: 14px;
+      font-weight: 600; cursor: pointer; transition: background 0.15s;
+    }
+    .blog-details .delete-btn:hover { background: #b91c1c; }
+
+    /* ── Create form ── */
+    .create { max-width: 560px; margin: 0 auto; }
+    .create h2 {
+      font-family: 'Playfair Display', serif; font-size: 26px;
+      font-weight: 700; color: #fff; margin-bottom: 8px;
+    }
+    .create .create-subtitle { font-size: 14px; color: #555; margin-bottom: 32px; }
+    .create label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: #666; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .create input, .create textarea, .create select {
+      width: 100%; padding: 12px 16px; margin-bottom: 20px;
+      border: 1.5px solid #2a2a38; border-radius: 10px;
+      font-family: 'Inter', sans-serif; font-size: 14px;
+      color: #e2e2e8; background: #1a1a24;
+      transition: border-color 0.15s, box-shadow 0.15s; outline: none;
+    }
+    .create input:focus, .create textarea:focus, .create select:focus {
+      border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+    }
+    .create input::placeholder, .create textarea::placeholder { color: #444; }
+    .create textarea { min-height: 160px; resize: vertical; }
+    .create select option { background: #1a1a24; }
+    .create .submit-btn {
+      background: #7c3aed; color: #fff; border: none;
+      padding: 13px 32px; border-radius: 10px; font-size: 15px;
+      font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s;
+    }
+    .create .submit-btn:hover { background: #6d28d9; transform: translateY(-1px); }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: #1e1e2a; border: 1px solid #2a2a38;
+      color: #e2e2e8; padding: 14px 20px; border-radius: 10px;
+      font-size: 14px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      transform: translateY(80px); opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 3px solid #7c3aed; }
+    .toast.error { border-left: 3px solid #dc2626; }
+
+    /* ── Paid Blog ── */
+    .paid-blog { text-align: center; padding: 80px 24px; }
+    .paid-blog .lock-icon { font-size: 52px; margin-bottom: 20px; }
+    .paid-blog h2 { font-family: 'Playfair Display', serif; font-size: 26px; color: #fff; margin-bottom: 10px; }
+    .paid-blog p { color: #555; font-size: 15px; max-width: 380px; margin: 0 auto 28px; line-height: 1.6; }
+    .paid-blog .subscribe-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      color: #fff; text-decoration: none;
+      padding: 13px 32px; border-radius: 10px;
+      font-weight: 600; font-size: 15px; cursor: pointer; border: none;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .paid-blog .subscribe-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* ── 404 ── */
+    .page-not-found { text-align: center; padding: 100px 24px; }
+    .page-not-found .error-code {
+      font-family: 'Playfair Display', serif; font-size: 96px; font-weight: 700;
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+     
+      -webkit-background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      line-height: 1; margin-bottom: 16px;
+    }
+    .page-not-found h2 { font-size: 22px; color: #fff; margin-bottom: 10px; }
+    .page-not-found p { color: #555; font-size: 15px; margin-bottom: 32px; }
+    .page-not-found .home-link {
+      display: inline-block; background: #7c3aed; color: #fff;
+      text-decoration: none; padding: 11px 28px; border-radius: 10px;
+      font-weight: 600; font-size: 14px; cursor: pointer; border: none;
+      transition: background 0.15s;
+    }
+    .page-not-found .home-link:hover { background: #6d28d9; }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 60px 0; color: #444; font-size: 15px; }
+
+    /* ── Modal overlay ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #16161f; border: 1px solid #2a2a38;
+      border-radius: 16px; padding: 32px; max-width: 400px; width: 90%;
+    }
+    .modal h3 { font-family: 'Playfair Display', serif; color: #fff; font-size: 20px; margin-bottom: 10px; }
+    .modal p { color: #666; font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-actions .cancel-btn {
+      background: #1e1e2a; color: #aaa; border: none;
+      padding: 9px 20px; border-radius: 8px; font-size: 14px;
+      font-weight: 500; cursor: pointer;
+    }
+    .modal-actions .confirm-btn {
+      background: #dc2626; color: #fff; border: none;
+      padding: 9px 20px; border-radius: 8px; font-size: 14px;
+      font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <h1 onclick="navigate('home')">Yesshvi's <span>Blog</span></h1>
+  <div class="links">
+    <a onclick="navigate('home')" id="nav-home">Home</a>
+    <a onclick="navigate('paid')" id="nav-paid">Paid Blogs</a>
+    <a onclick="navigate('create')" class="new-blog-btn" id="nav-create">+ New Post</a>
+  </div>
+</nav>
+
+<!-- Pages -->
+<div class="content">
+
+  <!-- HOME page -->
+  <div class="page active" id="page-home">
+    <div class="blog-list-header">
+      <h2>Latest Posts</h2>
+      <p id="post-count"></p>
+    </div>
+    <input class="search-bar" type="text" placeholder="🔍  Search by title or author..." id="search-input" oninput="renderList()" />
+    <div class="category-filters" id="cat-filters"></div>
+    <div id="blog-list"></div>
+  </div>
+
+  <!-- DETAIL page -->
+  <div class="page" id="page-detail">
+    <div class="blog-details">
+      <button class="back-btn" onclick="navigate('home')">← Back to posts</button>
+      <div class="detail-meta">
+        <div class="avatar" id="detail-avatar"></div>
+        <span class="author-name" id="detail-author"></span>
+        <span class="read-time" id="detail-readtime"></span>
+        <span class="category-badge" id="detail-category" style="margin-left:auto"></span>
+      </div>
+      <h2 id="detail-title"></h2>
+      <p class="body-text" id="detail-body"></p>
+      <button class="delete-btn" onclick="openDeleteModal()">🗑 Delete Post</button>
+    </div>
+  </div>
+
+  <!-- CREATE page -->
+  <div class="page" id="page-create">
+    <div class="create">
+      <h2>Write a New Post</h2>
+      <p class="create-subtitle">Share your thoughts with the world.</p>
+      <label>Blog Title</label>
+      <input type="text" id="new-title" placeholder="Give your post a great title..." />
+      <label>Blog Body</label>
+      <textarea id="new-body" placeholder="Write your story here..."></textarea>
+      <label>Author</label>
+      <select id="new-author">
+        <option value="mario">Mario</option>
+        <option value="yoshi">Yoshi</option>
+      </select>
+      <button class="submit-btn" onclick="submitPost()">Publish Post</button>
+    </div>
+  </div>
+
+  <!-- PAID page -->
+  <div class="page" id="page-paid">
+    <div class="paid-blog">
+      <div class="lock-icon">🔒</div>
+      <h2>Premium Content</h2>
+      <p>This content is available to subscribers only. Unlock all premium articles with a membership.</p>
+      <button class="subscribe-btn">Get Full Access</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h3>Delete this post?</h3>
+    <p>This action cannot be undone. The post will be permanently removed.</p>
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeDeleteModal()">Cancel</button>
+      <button class="confirm-btn" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Data ──
+  const SEED_BLOGS = [
+    {
+      id: "fe001",
+      title: "Lecture 1: Introduction to HTML — The Skeleton of the Web",
+      author: "yesshvi",
+      body: "What is HTML?\nHTML stands for HyperText Markup Language. It is the standard language used to create and structure content on the web. Every webpage you visit is built using HTML at its core.\n\nKey Concepts Covered:\n→ What is a markup language?\n→ Structure of an HTML document: <!DOCTYPE html>, <html>, <head>, <body>\n→ Common tags: <h1>–<h6>, <p>, <a>, <img>, <ul>, <ol>, <li>\n→ Attributes: href, src, alt, class, id\n\nImportant Points:\nHTML is NOT a programming language — it is a markup language. It tells the browser how to display content, not how to process logic. Think of HTML as the bones of a webpage — it gives structure but no styling or behavior.\n\nExample:\n<!DOCTYPE html>\n<html>\n  <head><title>My First Page</title></head>\n  <body>\n    <h1>Hello World!</h1>\n    <p>This is my first webpage.</p>\n  </body>\n</html>\n\nHomework: Create a simple HTML page about yourself with a heading, a paragraph, and a list of your hobbies."
+    },
+    {
+      id: "fe002",
+      title: "Lecture 2: CSS Basics — Styling Your Web Pages",
+      author: "yesshvi",
+      body: "What is CSS?\nCSS stands for Cascading Style Sheets. It controls the visual presentation of HTML elements — colors, fonts, spacing, layout, and more.\n\nKey Concepts Covered:\n→ How to link CSS to HTML: inline, internal <style>, external .css file\n→ Selectors: element, class (.), id (#)\n→ Box Model: margin, border, padding, content\n→ Colors: named, hex (#ff0000), rgb(), rgba()\n→ Fonts: font-family, font-size, font-weight\n→ Text styling: color, text-align, text-decoration\n\nThe Box Model (Critical!):\nEvery HTML element is a box. Understanding the box model is fundamental to controlling layout.\n  Content → Padding → Border → Margin\n\nExample:\nh1 {\n  color: #7c3aed;\n  font-size: 32px;\n  text-align: center;\n}\n\n.card {\n  background: white;\n  padding: 20px;\n  border-radius: 8px;\n  margin: 16px 0;\n}\n\nTip: Always start with a CSS reset or use box-sizing: border-box to avoid layout surprises."
+    },
+    {
+      id: "fe003",
+      title: "Lecture 3: CSS Flexbox — Modern Layout Made Easy",
+      author: "yesshvi",
+      body: "Why Flexbox?\nBefore Flexbox, laying out elements side by side required floats and hacks. Flexbox is a one-dimensional layout system that makes aligning items horizontally or vertically simple and clean.\n\nKey Concepts Covered:\n→ display: flex — turns a container into a flex container\n→ flex-direction: row | column\n→ justify-content: center | space-between | space-around | flex-start | flex-end\n→ align-items: center | flex-start | flex-end | stretch\n→ gap: spacing between flex children\n→ flex-wrap: wrap for responsive layouts\n→ flex: 1 — makes a child grow to fill available space\n\nMost Used Pattern (Centering anything!):\n.container {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  height: 100vh;\n}\n\nNavbar Pattern:\n.navbar {\n  display: flex;\n  align-items: center;\n}\n.navbar .links {\n  margin-left: auto;\n}\n\nCommon Mistake: Applying flex properties to children instead of the parent container. Remember — flex properties like justify-content go on the PARENT.\n\nPractice: Build a navigation bar and a card grid using only Flexbox."
+    },
+    {
+      id: "fe004",
+      title: "Lecture 4: JavaScript Fundamentals — Making Pages Interactive",
+      author: "yesshvi",
+      body: "What is JavaScript?\nJavaScript is the programming language of the web. While HTML gives structure and CSS gives style, JavaScript adds behavior and interactivity — button clicks, form validation, dynamic content updates.\n\nKey Concepts Covered:\n→ Variables: var (old), let (block-scoped), const (constant)\n→ Data types: string, number, boolean, null, undefined, object, array\n→ Functions: function declarations vs arrow functions\n→ DOM Manipulation: document.getElementById(), querySelector()\n→ Events: addEventListener('click', handler)\n→ Conditionals: if / else if / else\n→ Loops: for, while, forEach\n\nDOM Example:\nconst btn = document.querySelector('#myButton');\nbtn.addEventListener('click', () => {\n  document.querySelector('h1').textContent = 'Clicked!';\n});\n\nArrow Function vs Regular:\n// Regular\nfunction greet(name) { return 'Hello ' + name; }\n// Arrow\nconst greet = (name) => 'Hello ' + name;\n\nKey Rule: Use const by default. Use let only when you need to reassign. Never use var.\n\nHomework: Build a counter app — buttons to increment, decrement, and reset a number displayed on screen."
+    },
+    {
+      id: "fe005",
+      title: "Lecture 5: Responsive Design — Building for All Screen Sizes",
+      author: "yesshvi",
+      body: "Why Responsive Design?\nOver 60% of web traffic comes from mobile devices. A website that only looks good on desktop is not a complete website. Responsive design ensures your layout adapts to any screen size.\n\nKey Concepts Covered:\n→ Viewport meta tag: <meta name='viewport' content='width=device-width, initial-scale=1'>\n→ CSS Media Queries: @media (max-width: 768px) { ... }\n→ Relative units: %, em, rem, vh, vw instead of fixed px\n→ Mobile-first approach: design for small screens first, then scale up\n→ Flexible images: img { max-width: 100%; height: auto; }\n→ CSS Grid for 2D layouts\n\nMedia Query Example:\n/* Desktop default */\n.container { max-width: 1200px; margin: 0 auto; }\n\n/* Tablet */\n@media (max-width: 768px) {\n  .container { padding: 0 16px; }\n  .grid { grid-template-columns: 1fr 1fr; }\n}\n\n/* Mobile */\n@media (max-width: 480px) {\n  .grid { grid-template-columns: 1fr; }\n  .navbar .links { display: none; }\n}\n\nGolden Rule: Always add the viewport meta tag. Without it, your media queries won't work on mobile.\n\nProject: Make your previous HTML/CSS page fully responsive."
+    },
+    {
+      id: "bca201",
+      title: "BCA Sem 2 — Data Structures: Arrays & Linked Lists",
+      author: "yesshvi",
+      body: "Unit 1: Introduction to Data Structures\nA data structure is a way of organizing and storing data in a computer so that it can be accessed and modified efficiently. Choosing the right data structure is key to writing efficient programs.\n\nArrays:\n→ Fixed-size, contiguous memory locations\n→ Access any element in O(1) time using index\n→ Insertion/deletion in middle: O(n) — elements must shift\n→ Best for: when size is known, random access needed\n\nDeclaration in C:\nint arr[5] = {10, 20, 30, 40, 50};\nprintf(\"%d\", arr[2]); // Output: 30\n\nLinked Lists:\n→ Dynamic size — nodes linked via pointers\n→ Each node has: data + pointer to next node\n→ Access: O(n) — must traverse from head\n→ Insertion/deletion: O(1) at head, O(n) elsewhere\n→ Types: Singly, Doubly, Circular\n\nNode Structure in C:\nstruct Node {\n  int data;\n  struct Node* next;\n};\n\nArray vs Linked List:\n| Feature        | Array | Linked List |\n| Memory         | Fixed | Dynamic     |\n| Access Time    | O(1)  | O(n)        |\n| Insert/Delete  | O(n)  | O(1) head   |\n\nExam Tip: Know how to write insertion, deletion, and traversal code for both structures."
+    },
+    {
+      id: "bca202",
+      title: "BCA Sem 2 — C Programming: Pointers & Memory Management",
+      author: "yesshvi",
+      body: "What are Pointers?\nA pointer is a variable that stores the memory address of another variable. Pointers are one of the most powerful — and confusing — features of C. Mastering them is essential for BCA.\n\nKey Concepts:\n→ & operator — gets the address of a variable\n→ * operator — dereferences a pointer (gets the value at the address)\n→ NULL pointer — a pointer that points to nothing (safe initialization)\n→ Pointer arithmetic — moving through arrays using ++\n→ Pointers and arrays — array name is a pointer to first element\n→ Pointers to functions\n\nBasic Example:\nint x = 10;\nint *p = &x;       // p stores address of x\nprintf(\"%d\", *p);  // prints 10 — dereferencing\n*p = 20;           // changes x to 20 via pointer\n\nDynamic Memory Allocation:\nmalloc() — allocates memory on heap\nfree()   — releases allocated memory (ALWAYS do this!)\n\nint *arr = (int*) malloc(5 * sizeof(int));\nif (arr == NULL) { printf(\"Memory failed\"); return 1; }\narr[0] = 100;\nfree(arr); // must free!\n\nCommon Mistakes:\n1. Dangling pointer — using a pointer after free()\n2. Memory leak — forgetting to call free()\n3. Null pointer dereference — crashing by using NULL pointer\n\nExam Tip: Practice tracing pointer programs step by step on paper."
+    },
+    {
+      id: "bca203",
+      title: "BCA Sem 2 — Mathematics: Discrete Math & Set Theory",
+      author: "yesshvi",
+      body: "Why Discrete Mathematics?\nDiscrete Math is the foundation of computer science. Logic gates, algorithms, databases, and cryptography all rely on discrete math concepts. It is a core paper in BCA Sem 2.\n\nSet Theory Basics:\n→ Set: unordered collection of distinct elements {1, 2, 3}\n→ Union (A ∪ B): all elements in A or B or both\n→ Intersection (A ∩ B): elements in both A and B\n→ Difference (A - B): elements in A but not B\n→ Complement (A'): elements NOT in A\n→ Power Set P(A): set of all subsets of A — size = 2^n\n\nVenn Diagrams: Learn to draw and interpret them — common in exams.\n\nLogic & Propositions:\n→ Proposition: a statement that is either TRUE or FALSE\n→ Operators: AND (∧), OR (∨), NOT (¬), Implication (→), Biconditional (↔)\n→ Truth Tables: must know how to construct for complex expressions\n→ Tautology: always true | Contradiction: always false\n→ De Morgan's Laws: ¬(A ∧ B) = ¬A ∨ ¬B\n\nRelations & Functions:\n→ Reflexive, Symmetric, Transitive, Equivalence Relations\n→ One-to-one (injective), Onto (surjective), Bijective functions\n\nExam Focus: Truth tables, set identities, and proving properties of relations are the most frequently asked topics."
+    },
+    {
+      id: "bca204",
+      title: "BCA Sem 2 — Database Management: SQL Fundamentals",
+      author: "yesshvi",
+      body: "Introduction to DBMS\nA Database Management System is software that stores, retrieves, and manages data efficiently. DBMS eliminates data redundancy and ensures data integrity — critical for real-world applications.\n\nKey Concepts:\n→ Database vs DBMS vs RDBMS\n→ Tables, Rows (tuples), Columns (attributes)\n→ Primary Key: uniquely identifies each row\n→ Foreign Key: links two tables together\n→ ER Diagram: Entity-Relationship model for designing databases\n\nSQL Commands (must memorize):\n\nDDL (Data Definition Language):\nCREATE TABLE students (\n  id INT PRIMARY KEY,\n  name VARCHAR(50),\n  marks INT\n);\n\nDML (Data Manipulation Language):\nINSERT INTO students VALUES (1, 'Yesshvi', 92);\nSELECT * FROM students WHERE marks > 80;\nUPDATE students SET marks = 95 WHERE id = 1;\nDELETE FROM students WHERE id = 1;\n\nJOINS (very important!):\n→ INNER JOIN: rows matching in both tables\n→ LEFT JOIN: all rows from left + matches from right\n→ RIGHT JOIN: all rows from right + matches from left\n\nNormalization:\n→ 1NF: no repeating groups\n→ 2NF: no partial dependency\n→ 3NF: no transitive dependency\n\nExam Tip: Practice writing SQL queries by hand. Know the difference between WHERE and HAVING."
+    },
+    {
+      id: "bca205",
+      title: "BCA Sem 2 — Operating Systems: Process Management & CPU Scheduling",
+      author: "yesshvi",
+      body: "What is an Operating System?\nAn OS is system software that manages hardware and software resources. It acts as an interface between the user and the computer hardware. Examples: Windows, Linux, macOS.\n\nFunctions of OS:\n→ Process Management\n→ Memory Management\n→ File System Management\n→ I/O Device Management\n→ Security & Protection\n\nProcess vs Program:\n→ Program: static code stored on disk\n→ Process: a program in execution (has state, memory, CPU time)\n→ Process States: New → Ready → Running → Waiting → Terminated\n\nCPU Scheduling Algorithms:\n\n1. FCFS (First Come First Served)\n   → Non-preemptive, simple but causes convoy effect\n   → Average waiting time can be high\n\n2. SJF (Shortest Job First)\n   → Optimal average waiting time\n   → Preemptive version = SRTF (Shortest Remaining Time First)\n\n3. Round Robin\n   → Each process gets a fixed time quantum\n   → Fair for all processes — best for time-sharing\n   → Performance depends on quantum size\n\n4. Priority Scheduling\n   → Higher priority runs first\n   → Problem: Starvation (low priority may never run)\n   → Solution: Aging — gradually increase priority over time\n\nKey Formulas:\nTurnaround Time = Completion Time - Arrival Time\nWaiting Time = Turnaround Time - Burst Time\nResponse Time = First CPU Time - Arrival Time\n\nExam Tip: Practice Gantt chart problems for all scheduling algorithms — they are always in the exam."
+    }
+  ];
+
+  const CATEGORIES = ["All", "Frontend", "BCA Sem 2", "Data Structures", "Web Dev"];
+  const BLOG_CATEGORIES = {
+    "fe001": "Frontend", "fe002": "Frontend", "fe003": "Frontend",
+    "fe004": "Frontend", "fe005": "Frontend",
+    "bca201": "BCA Sem 2", "bca202": "BCA Sem 2", "bca203": "BCA Sem 2",
+    "bca204": "BCA Sem 2", "bca205": "BCA Sem 2"
+  };
+
+  // Load from localStorage or seed
+  let blogs = JSON.parse(localStorage.getItem('yesshvi_blogs') || 'null') || SEED_BLOGS;
+  let activeCategory = "All";
+  let currentDetailId = null;
+
+  function saveBlogs() {
+    localStorage.setItem('yesshvi_blogs', JSON.stringify(blogs));
+  }
+
+  function getCategory(id) {
+    return BLOG_CATEGORIES[id] || "General";
+  }
+
+  function readingTime(text) {
+    const words = text ? text.split(/\s+/).length : 0;
+    return Math.max(1, Math.round(words / 200)) + ' min read';
+  }
+
+  function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.navbar a').forEach(a => a.classList.remove('active-link'));
+    document.getElementById('page-' + page).classList.add('active');
+    if (page === 'home') { renderList(); document.getElementById('nav-home').classList.add('active-link'); }
+    if (page === 'paid') document.getElementById('nav-paid').classList.add('active-link');
+    if (page === 'create') document.getElementById('nav-create').classList.add('active-link');
+    window.scrollTo(0, 0);
+  }
+
+  // ── Render blog list ──
+  function renderList() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const filtered = blogs.filter(b => {
+      const matchSearch = b.title.toLowerCase().includes(search) || b.author.toLowerCase().includes(search);
+      const matchCat = activeCategory === 'All' || getCategory(b.id) === activeCategory;
+      return matchSearch && matchCat;
+    });
+
+    document.getElementById('post-count').textContent =
+      filtered.length + ' article' + (filtered.length !== 1 ? 's' : '') + ' found';
+
+    const container = document.getElementById('blog-list');
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state">No posts match your search.</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(blog => {
+      const initials = blog.author.slice(0, 2).toUpperCase();
+      const excerpt = blog.body ? blog.body.replace(/\n/g, ' ').slice(0, 130) + '...' : '';
+      const cat = getCategory(blog.id);
+      const rt = readingTime(blog.body);
+      return `
+        <div class="blog-preview" onclick="openDetail('${blog.id}')">
+          <div class="card-top">
+            <h2>${escHtml(blog.title)}</h2>
+            <span class="category-badge">${cat}</span>
+          </div>
+          <p class="excerpt">${escHtml(excerpt)}</p>
+          <div class="card-footer">
+            <div class="avatar">${initials}</div>
+            <span class="author-name">${escHtml(blog.author)}</span>
+            <span class="read-time">⏱ ${rt}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Category pills ──
+  function buildCatPills() {
+    const container = document.getElementById('cat-filters');
+    container.innerHTML = CATEGORIES.map(cat => `
+      <button class="cat-pill${cat === activeCategory ? ' active' : ''}"
+        onclick="setCategory('${cat}')">${cat}</button>
+    `).join('');
+  }
+
+  function setCategory(cat) {
+    activeCategory = cat;
+    buildCatPills();
+    renderList();
+  }
+
+  // ── Detail view ──
+  function openDetail(id) {
+    const blog = blogs.find(b => b.id === id);
+    if (!blog) return;
+    currentDetailId = id;
+    document.getElementById('detail-title').textContent = blog.title;
+    document.getElementById('detail-body').textContent = blog.body;
+    document.getElementById('detail-author').textContent = blog.author;
+    document.getElementById('detail-avatar').textContent = blog.author.slice(0, 2).toUpperCase();
+    document.getElementById('detail-readtime').textContent = '⏱ ' + readingTime(blog.body);
+    document.getElementById('detail-category').textContent = getCategory(blog.id);
+    navigate('detail');
+  }
+
+  // ── Create post ──
+  function submitPost() {
+    const title = document.getElementById('new-title').value.trim();
+    const body = document.getElementById('new-body').value.trim();
+    const author = document.getElementById('new-author').value;
+    if (!title || !body) { showToast('Please fill in title and body.', 'error'); return; }
+    const newBlog = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, body, author };
+    blogs.unshift(newBlog);
+    saveBlogs();
+    document.getElementById('new-title').value = '';
+    document.getElementById('new-body').value = '';
+    showToast('Post published successfully!', 'success');
+    navigate('home');
+  }
+
+  // ── Delete ──
+  function openDeleteModal() {
+    document.getElementById('delete-modal').classList.add('open');
+  }
+  function closeDeleteModal() {
+    document.getElementById('delete-modal').classList.remove('open');
+  }
+  function confirmDelete() {
+    blogs = blogs.filter(b => b.id !== currentDetailId);
+    saveBlogs();
+    closeDeleteModal();
+    showToast('Post deleted.', 'success');
+    navigate('home');
+  }
+
+  // ── Toast ──
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    void t.offsetWidth;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── Helpers ──
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Init ──
+  buildCatPills();
+  renderList();
+</script>
+</body>
+</html>
